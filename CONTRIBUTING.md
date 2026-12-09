@@ -48,6 +48,7 @@ requests.
 The library-only presets are intended for work confined to `zumbikea/`; they
 disable the application and tests and do not require Conan packages.
 
-Use `.clang-format` for C++ formatting and `.clang-tidy` for static analysis.
+Use clang-format 21.1.8 with `.clang-format` for consistent C++ formatting and
+`.clang-tidy` for static analysis.
 Follow [docs/CONVENTIONS.md](docs/CONVENTIONS.md) for declaration, file, and
 GoogleTest naming.

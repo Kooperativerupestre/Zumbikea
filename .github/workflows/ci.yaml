@@ -35,8 +35,13 @@ jobs:
       - name: Install Linux dependencies
         uses: ./.github/actions/install-linux-dependencies
 
-      - name: Install clang-format and clang-tidy
-        run: sudo apt-get install --yes clang-format clang-tidy
+      - name: Install clang-tidy
+        run: sudo apt-get install --yes clang-tidy
+
+      - name: Install clang-format 21.1.8
+        run: |
+          python -m pip install --user clang-format==21.1.8
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install Conan
         run: python -m pip install conan==2.34.0
