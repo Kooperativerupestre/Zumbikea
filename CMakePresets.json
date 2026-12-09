@@ -79,6 +79,33 @@
       }
     },
     {
+      "name": "clang-libcxx-debug",
+      "displayName": "Clang with libc++: Debug build of all targets",
+      "inherits": "clang-debug",
+      "binaryDir": "${sourceDir}/build/clang-libcxx-debug",
+      "toolchainFile": "${sourceDir}/build/clang-libcxx-debug/generators/conan_toolchain.cmake"
+    },
+    {
+      "name": "clang-libcxx-sanitizers",
+      "displayName": "Clang with libc++: Debug with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "clang-libcxx-debug",
+      "binaryDir": "${sourceDir}/build/clang-libcxx-sanitizers",
+      "toolchainFile": "${sourceDir}/build/clang-libcxx-sanitizers/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "ZUMBIKEA_SANITIZER": "address"
+      }
+    },
+    {
+      "name": "clang-libcxx-tsan",
+      "displayName": "Clang with libc++: Debug with ThreadSanitizer",
+      "inherits": "clang-libcxx-debug",
+      "binaryDir": "${sourceDir}/build/clang-libcxx-tsan",
+      "toolchainFile": "${sourceDir}/build/clang-libcxx-tsan/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "ZUMBIKEA_SANITIZER": "thread"
+      }
+    },
+    {
       "name": "appleclang-debug",
       "displayName": "AppleClang: Debug build of all targets",
       "inherits": "base",
@@ -173,6 +200,18 @@
       "configurePreset": "clang-tsan"
     },
     {
+      "name": "clang-libcxx-debug",
+      "configurePreset": "clang-libcxx-debug"
+    },
+    {
+      "name": "clang-libcxx-sanitizers",
+      "configurePreset": "clang-libcxx-sanitizers"
+    },
+    {
+      "name": "clang-libcxx-tsan",
+      "configurePreset": "clang-libcxx-tsan"
+    },
+    {
       "name": "appleclang-debug",
       "configurePreset": "appleclang-debug"
     },
@@ -259,6 +298,34 @@
     {
       "name": "clang-tsan",
       "configurePreset": "clang-tsan",
+      "environment": {
+        "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-libcxx-debug",
+      "configurePreset": "clang-libcxx-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-libcxx-sanitizers",
+      "configurePreset": "clang-libcxx-sanitizers",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-libcxx-tsan",
+      "configurePreset": "clang-libcxx-tsan",
       "environment": {
         "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1"
       },

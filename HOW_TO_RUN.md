@@ -8,7 +8,7 @@ Install the following tools:
 - Ninja
 - Python 3.10 or newer
 - Conan 2.34.0
-- A C++20 compiler: GCC, Clang, AppleClang, or MSVC
+- A C++23 compiler: GCC, Clang, AppleClang, or MSVC
 
 On Linux, install the development packages used by SFML's window backend:
 
@@ -16,7 +16,17 @@ On Linux, install the development packages used by SFML's window backend:
 sudo apt-get update
 sudo apt-get install -y build-essential clang cmake git ninja-build pipx python3 \
   libgl1-mesa-dev libudev-dev libx11-dev libxcursor-dev libxi-dev \
-  libxinerama-dev libxrandr-dev libxrender-dev
+  libxinerama-dev libxrandr-dev libxrender-dev libx11-xcb-dev libfontenc-dev \
+  libxdmcp-dev libxext-dev libxfixes-dev libice-dev libsm-dev libxau-dev \
+  libxaw7-dev libxcomposite-dev \
+  libxdamage-dev libxkbfile-dev libxmu-dev libxmuu-dev libxpm-dev \
+  libxres-dev libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
+  libxcb-glx0-dev libxcb-render0-dev libxcb-render-util0-dev libxcb-xkb-dev \
+  libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev \
+  libxcb-randr0-dev libxcb-shape0-dev libxcb-sync-dev libxcb-xfixes0-dev \
+  libxcb-xinerama0-dev libxcb-dri3-dev libxcb-util-dev uuid-dev libxcb-cursor-dev \
+  libxcb-dri2-0-dev libxcb-present-dev libxcb-composite0-dev \
+  libxcb-ewmh-dev libxcb-res0-dev
 pipx install conan==2.34.0
 ```
 
@@ -44,7 +54,7 @@ example, for GCC Debug:
 
 ```sh
 conan install . --output-folder=build/gcc-debug --build=missing \
-  -s build_type=Debug
+  -s:h build_type=Debug -s:h compiler.cppstd=23
 ```
 
 Use `build/clang-debug`, `build/appleclang-debug`, or `build/msvc-debug` for the
@@ -55,7 +65,7 @@ compiler as the selected CMake preset. For example, on Linux with Clang:
 CC=clang CXX=clang++ conan profile detect --force
 conan export conan/recipes/sfml
 conan install . --output-folder=build/clang-debug --build=missing \
-  -s build_type=Debug
+  -s:h build_type=Debug -s:h compiler.cppstd=23
 ```
 
 ## Build and test locally
@@ -88,7 +98,7 @@ configuring:
 
 ```sh
 conan install . --output-folder=build/gcc-sanitizers --build=missing \
-  -s build_type=Debug
+  -s:h build_type=Debug -s:h compiler.cppstd=23
 cmake --preset gcc-sanitizers
 cmake --build --preset gcc-sanitizers --parallel 3
 ctest --preset gcc-sanitizers
@@ -97,6 +107,17 @@ ctest --preset gcc-sanitizers
 The `gcc-sanitizers` and `clang-sanitizers` presets enable AddressSanitizer and
 UndefinedBehaviorSanitizer. The `gcc-tsan` and `clang-tsan` presets enable
 ThreadSanitizer; use them when working on concurrent code.
+
+Clang presets using libc++ are also available as `clang-libcxx-debug`,
+`clang-libcxx-sanitizers`, and `clang-libcxx-tsan`. Install libc++ and select
+it in Conan when installing dependencies:
+
+```sh
+CC=clang CXX=clang++ conan profile detect --force
+conan install . --output-folder=build/clang-libcxx-debug --build=missing \
+  -s:h build_type=Debug -s:h compiler=clang -s:h compiler.libcxx=libc++ \
+  -s:h compiler.cppstd=23
+```
 
 ### Build only the library
 
@@ -125,7 +146,7 @@ Inside the container, install dependencies, configure, build, and test:
 conan profile detect --force
 conan export conan/recipes/sfml
 conan install . --output-folder=build/gcc-debug --build=missing \
-  -s build_type=Debug
+  -s:h build_type=Debug -s:h compiler.cppstd=23
 cmake --preset gcc-debug
 cmake --build --preset gcc-debug --parallel 3
 ctest --preset gcc-debug
@@ -137,7 +158,9 @@ the simplest option.
 
 ## CI
 
-GitHub Actions runs on every push and pull request. It builds and tests with
-GCC, Clang, AppleClang, and MSVC, runs the address/undefined and thread
-sanitizer suites, and schedules additional CI runs in the America/Sao_Paulo
-timezone. Valgrind runs separately once nightly at 21:00 America/Sao_Paulo.
+GitHub Actions runs the GCC, Clang, AppleClang, and MSVC Debug build/test
+matrix, formatting and clang-tidy checks, AddressSanitizer/UndefinedBehaviorSanitizer,
+ThreadSanitizer, and Clang with libc++ on every push and pull request. Nightly
+CI repeats the cross-platform build/test matrix and runs Valgrind at
+21:37 America/Sao_Paulo. Dependabot checks Docker and GitHub Actions updates
+weekly.

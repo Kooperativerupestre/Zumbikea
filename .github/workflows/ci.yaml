@@ -3,11 +3,6 @@ name: CI
 on:
   push:
   pull_request:
-  schedule:
-    - cron: "0 21 * * *"
-      timezone: "America/Sao_Paulo"
-    - cron: "0 */5 * * *"
-      timezone: "America/Sao_Paulo"
 
 permissions:
   contents: read
@@ -17,32 +12,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    name: ${{ matrix.preset }}
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            cc: gcc
-            cxx: g++
-            preset: gcc-debug
-          - runner: ubuntu-24.04
-            cc: clang
-            cxx: clang++
-            preset: clang-debug
-          - runner: macos-latest
-            cc: clang
-            cxx: clang++
-            preset: appleclang-debug
-          - runner: windows-latest
-            cc: cl
-            cxx: cl
-            preset: msvc-debug
+  unit-tests:
+    name: Unit Tests
+    uses: ./.github/workflows/build-test.yaml
+
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-24.04
     env:
-      CC: ${{ matrix.cc }}
-      CXX: ${{ matrix.cxx }}
+      CC: clang
+      CXX: clang++
 
     steps:
       - name: Check out source
@@ -53,22 +32,169 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes \
-            libgl1-mesa-dev libudev-dev libx11-dev libxcursor-dev libxi-dev \
-            libxinerama-dev libxrandr-dev libxrender-dev ninja-build
+      - name: Install Linux dependencies
+        uses: ./.github/actions/install-linux-dependencies
 
-      - name: Set up MSVC
-        if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+      - name: Install clang-format and clang-tidy
+        run: sudo apt-get install --yes clang-format clang-tidy
 
-      - name: Install Ninja on Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: choco install ninja --yes --no-progress
+      - name: Install Conan
+        run: python -m pip install conan==2.34.0
+
+      - name: Detect compiler profile
+        run: conan profile detect --force
+
+      - name: Export the pinned SFML recipe
+        run: conan export conan/recipes/sfml
+
+      - name: Install project dependencies
+        run: >-
+          conan install . --output-folder=build/clang-debug --build=missing
+          -s:h build_type=Debug -s:h compiler.cppstd=23
+
+      - name: Configure
+        run: cmake --preset clang-debug
+
+      - name: Build
+        run: cmake --build --preset clang-debug --parallel 3
+
+      - name: Check formatting
+        run: git ls-files -z -- '*.cpp' '*.hpp' | xargs -0 -r clang-format --dry-run --Werror
+
+      - name: Run clang-tidy
+        run: >-
+          clang-tidy -p build/clang-debug --config-file=.clang-tidy
+          app/main.cpp tests/library_tests.cpp zumbikea/main.cpp
+
+  sanitizers:
+    name: Sanitizers
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Linux dependencies
+        uses: ./.github/actions/install-linux-dependencies
+
+      - name: Install Conan
+        run: python -m pip install conan==2.34.0
+
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan2
+          key: conan-${{ runner.os }}-gcc-sanitizers-${{ hashFiles('conanfile.py', 'conan/recipes/sfml/conanfile.py') }}
+
+      - name: Detect compiler profile
+        run: conan profile detect --force
+
+      - name: Export the pinned SFML recipe
+        run: conan export conan/recipes/sfml
+
+      - name: Install project dependencies
+        run: >-
+          conan install . --output-folder=build/gcc-sanitizers --build=missing
+          -s:h build_type=Debug -s:h compiler.cppstd=23
+
+      - name: Configure
+        run: cmake --preset gcc-sanitizers
+
+      - name: Build
+        run: cmake --build --preset gcc-sanitizers --parallel 3
+
+      - name: Test with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: ctest --preset gcc-sanitizers
+
+  thread-sanitizer:
+    name: Thread Sanitizer
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure ThreadSanitizer address space
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Install Linux dependencies
+        uses: ./.github/actions/install-linux-dependencies
+
+      - name: Install Conan
+        run: python -m pip install conan==2.34.0
+
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan2
+          key: conan-${{ runner.os }}-gcc-tsan-${{ hashFiles('conanfile.py', 'conan/recipes/sfml/conanfile.py') }}
+
+      - name: Detect compiler profile
+        run: conan profile detect --force
+
+      - name: Export the pinned SFML recipe
+        run: conan export conan/recipes/sfml
+
+      - name: Install project dependencies
+        run: >-
+          conan install . --output-folder=build/gcc-tsan --build=missing
+          -s:h build_type=Debug -s:h compiler.cppstd=23
+
+      - name: Configure
+        run: cmake --preset gcc-tsan
+
+      - name: Build
+        run: cmake --build --preset gcc-tsan --parallel 3
+
+      - name: Test with ThreadSanitizer
+        run: ctest --preset gcc-tsan
+
+  libcxx:
+    name: libc++ (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    env:
+      CC: clang
+      CXX: clang++
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Unit Tests
+            preset: clang-libcxx-debug
+          - name: Sanitizers
+            preset: clang-libcxx-sanitizers
+          - name: Thread Sanitizer
+            preset: clang-libcxx-tsan
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Linux dependencies
+        uses: ./.github/actions/install-linux-dependencies
+
+      - name: Install Clang and libc++
+        run: sudo apt-get install --yes clang libc++-dev libc++abi-dev
+
+      - name: Configure ThreadSanitizer address space
+        if: matrix.preset == 'clang-libcxx-tsan'
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
 
       - name: Install Conan
         run: python -m pip install conan==2.34.0
@@ -86,7 +212,10 @@ jobs:
         run: conan export conan/recipes/sfml
 
       - name: Install project dependencies
-        run: conan install . --output-folder=build/${{ matrix.preset }} --build=missing -s build_type=Debug
+        run: >-
+          conan install . --output-folder=build/${{ matrix.preset }} --build=missing
+          -s:h build_type=Debug -s:h compiler=clang -s:h compiler.libcxx=libc++
+          -s:h compiler.cppstd=23
 
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
@@ -96,80 +225,3 @@ jobs:
 
       - name: Test
         run: ctest --preset ${{ matrix.preset }}
-
-  sanitizers:
-    name: GCC AddressSanitizer and UndefinedBehaviorSanitizer
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes \
-            libgl1-mesa-dev libudev-dev libx11-dev libxcursor-dev libxi-dev \
-            libxinerama-dev libxrandr-dev libxrender-dev ninja-build
-
-      - name: Install Conan
-        run: python -m pip install conan==2.34.0
-
-      - name: Detect compiler profile
-        run: conan profile detect --force
-
-      - name: Export the pinned SFML recipe
-        run: conan export conan/recipes/sfml
-
-      - name: Install project dependencies
-        run: conan install . --output-folder=build/gcc-sanitizers --build=missing -s build_type=Debug
-
-      - name: Configure, build, and test
-        run: |
-          cmake --preset gcc-sanitizers
-          cmake --build --preset gcc-sanitizers --parallel 3
-          ctest --preset gcc-sanitizers
-
-  thread-sanitizer:
-    name: GCC ThreadSanitizer
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Configure ThreadSanitizer address space
-        run: sudo sysctl -w vm.mmap_rnd_bits=28
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes \
-            libgl1-mesa-dev libudev-dev libx11-dev libxcursor-dev libxi-dev \
-            libxinerama-dev libxrandr-dev libxrender-dev ninja-build
-
-      - name: Install Conan
-        run: python -m pip install conan==2.34.0
-
-      - name: Detect compiler profile
-        run: conan profile detect --force
-
-      - name: Export the pinned SFML recipe
-        run: conan export conan/recipes/sfml
-
-      - name: Install project dependencies
-        run: conan install . --output-folder=build/gcc-tsan --build=missing -s build_type=Debug
-
-      - name: Configure, build, and test
-        run: |
-          cmake --preset gcc-tsan
-          cmake --build --preset gcc-tsan --parallel 3
-          ctest --preset gcc-tsan
