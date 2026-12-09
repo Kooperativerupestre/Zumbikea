@@ -1,0 +1,27 @@
+version: "1.0"
+project: "Zumbikea"
+language: "English"
+
+workflow:
+  required_reading:
+    - file: "CONTRIBUTING.md"
+      purpose: "Required build, test, sanitizer, and contribution instructions."
+      when: "Always, before changing or validating project files."
+    - file: "HOW_TO_RUN.md"
+      purpose: "Authoritative setup, dependency installation, preset, local, and Docker commands."
+      when: "Always when configuring, building, testing, or running the project."
+    - file: "docs/CONVENTIONS.md"
+      purpose: "Required C++ naming conventions."
+      when: "Always, before adding or renaming code declarations."
+    - file: "README.md"
+      purpose: "Project overview and current high-level structure."
+      when: "Always, before making project-level changes."
+
+  principles:
+    - "Follow CONTRIBUTING.md strictly for all build and verification commands."
+    - "Validate every code change with a Debug build and the AddressSanitizer/UndefinedBehaviorSanitizer build."
+    - "If a change affects concurrency, also build and run the complete test suite with ThreadSanitizer."
+    - "Keep SFML dependencies in app and GoogleTest dependencies in tests; the zumbikea library must depend on neither."
+    - "Use .clang-format for C++ formatting and .clang-tidy for static analysis."
+    - "Write source code, comments, and documentation in English."
+    - "Do not commit generated build output or dependency caches."

@@ -1,0 +1,284 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "gcc-debug",
+      "displayName": "GCC: Debug build of all targets",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/gcc-debug",
+      "toolchainFile": "${sourceDir}/build/gcc-debug/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "ZUMBIKEA_BUILD_APP": "ON",
+        "ZUMBIKEA_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "gcc-sanitizers",
+      "displayName": "GCC: Debug with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "gcc-debug",
+      "binaryDir": "${sourceDir}/build/gcc-sanitizers",
+      "toolchainFile": "${sourceDir}/build/gcc-sanitizers/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "ZUMBIKEA_SANITIZER": "address"
+      }
+    },
+    {
+      "name": "gcc-tsan",
+      "displayName": "GCC: Debug with ThreadSanitizer",
+      "inherits": "gcc-debug",
+      "binaryDir": "${sourceDir}/build/gcc-tsan",
+      "toolchainFile": "${sourceDir}/build/gcc-tsan/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "ZUMBIKEA_SANITIZER": "thread"
+      }
+    },
+    {
+      "name": "clang-debug",
+      "displayName": "Clang: Debug build of all targets",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/clang-debug",
+      "toolchainFile": "${sourceDir}/build/clang-debug/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "ZUMBIKEA_BUILD_APP": "ON",
+        "ZUMBIKEA_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "clang-sanitizers",
+      "displayName": "Clang: Debug with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "clang-debug",
+      "binaryDir": "${sourceDir}/build/clang-sanitizers",
+      "toolchainFile": "${sourceDir}/build/clang-sanitizers/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "ZUMBIKEA_SANITIZER": "address"
+      }
+    },
+    {
+      "name": "clang-tsan",
+      "displayName": "Clang: Debug with ThreadSanitizer",
+      "inherits": "clang-debug",
+      "binaryDir": "${sourceDir}/build/clang-tsan",
+      "toolchainFile": "${sourceDir}/build/clang-tsan/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "ZUMBIKEA_SANITIZER": "thread"
+      }
+    },
+    {
+      "name": "appleclang-debug",
+      "displayName": "AppleClang: Debug build of all targets",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/appleclang-debug",
+      "toolchainFile": "${sourceDir}/build/appleclang-debug/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "ZUMBIKEA_BUILD_APP": "ON",
+        "ZUMBIKEA_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "msvc-debug",
+      "displayName": "MSVC: Debug build of all targets",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/msvc-debug",
+      "toolchainFile": "${sourceDir}/build/msvc-debug/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "ZUMBIKEA_BUILD_APP": "ON",
+        "ZUMBIKEA_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "gcc-zumbikea-debug",
+      "displayName": "GCC: Debug build of only the zumbikea library",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/gcc-zumbikea-debug",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "ZUMBIKEA_BUILD_APP": "OFF",
+        "ZUMBIKEA_BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "clang-zumbikea-debug",
+      "displayName": "Clang: Debug build of only the zumbikea library",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/clang-zumbikea-debug",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "ZUMBIKEA_BUILD_APP": "OFF",
+        "ZUMBIKEA_BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "appleclang-zumbikea-debug",
+      "displayName": "AppleClang: Debug build of only the zumbikea library",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/appleclang-zumbikea-debug",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "ZUMBIKEA_BUILD_APP": "OFF",
+        "ZUMBIKEA_BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "msvc-zumbikea-debug",
+      "displayName": "MSVC: Debug build of only the zumbikea library",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/msvc-zumbikea-debug",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "ZUMBIKEA_BUILD_APP": "OFF",
+        "ZUMBIKEA_BUILD_TESTS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "gcc-debug",
+      "configurePreset": "gcc-debug"
+    },
+    {
+      "name": "gcc-sanitizers",
+      "configurePreset": "gcc-sanitizers"
+    },
+    {
+      "name": "gcc-tsan",
+      "configurePreset": "gcc-tsan"
+    },
+    {
+      "name": "clang-debug",
+      "configurePreset": "clang-debug"
+    },
+    {
+      "name": "clang-sanitizers",
+      "configurePreset": "clang-sanitizers"
+    },
+    {
+      "name": "clang-tsan",
+      "configurePreset": "clang-tsan"
+    },
+    {
+      "name": "appleclang-debug",
+      "configurePreset": "appleclang-debug"
+    },
+    {
+      "name": "msvc-debug",
+      "configurePreset": "msvc-debug"
+    },
+    {
+      "name": "gcc-zumbikea-debug",
+      "configurePreset": "gcc-zumbikea-debug",
+      "targets": [
+        "zumbikea"
+      ]
+    },
+    {
+      "name": "clang-zumbikea-debug",
+      "configurePreset": "clang-zumbikea-debug",
+      "targets": [
+        "zumbikea"
+      ]
+    },
+    {
+      "name": "appleclang-zumbikea-debug",
+      "configurePreset": "appleclang-zumbikea-debug",
+      "targets": [
+        "zumbikea"
+      ]
+    },
+    {
+      "name": "msvc-zumbikea-debug",
+      "configurePreset": "msvc-zumbikea-debug",
+      "targets": [
+        "zumbikea"
+      ]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "gcc-debug",
+      "configurePreset": "gcc-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc-sanitizers",
+      "configurePreset": "gcc-sanitizers",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc-tsan",
+      "configurePreset": "gcc-tsan",
+      "environment": {
+        "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-debug",
+      "configurePreset": "clang-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-sanitizers",
+      "configurePreset": "clang-sanitizers",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "clang-tsan",
+      "configurePreset": "clang-tsan",
+      "environment": {
+        "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "appleclang-debug",
+      "configurePreset": "appleclang-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc-debug",
+      "configurePreset": "msvc-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

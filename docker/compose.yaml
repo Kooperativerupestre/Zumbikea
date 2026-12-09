@@ -1,0 +1,14 @@
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+      - conan-cache:/root/.conan2
+    stdin_open: true
+    tty: true
+
+volumes:
+  conan-cache:

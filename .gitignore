@@ -1,0 +1,10 @@
+/build/
+/cmake-build-*/
+/CMakeUserPresets.json
+/.conan2/
+/.ccache/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.user
+*.suo

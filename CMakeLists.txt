@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.28)
+
+project(Zumbikea VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+option(ZUMBIKEA_BUILD_APP "Build the SFML application" ON)
+option(ZUMBIKEA_BUILD_TESTS "Build the GoogleTest test suite" ON)
+set(ZUMBIKEA_SANITIZER "" CACHE STRING "Sanitizer to enable: address or thread")
+set_property(CACHE ZUMBIKEA_SANITIZER PROPERTY STRINGS "" address thread)
+
+if (NOT ZUMBIKEA_SANITIZER STREQUAL "")
+    if (NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+        message(FATAL_ERROR "ZUMBIKEA_SANITIZER requires GCC or Clang")
+    endif ()
+
+    if (ZUMBIKEA_SANITIZER STREQUAL "address")
+        set(_zumbikea_sanitizer_flags -fsanitize=address,undefined)
+    elseif (ZUMBIKEA_SANITIZER STREQUAL "thread")
+        set(_zumbikea_sanitizer_flags -fsanitize=thread)
+    else ()
+        message(FATAL_ERROR "ZUMBIKEA_SANITIZER must be empty, 'address' or 'thread'")
+    endif ()
+
+    add_compile_options(${_zumbikea_sanitizer_flags} -fno-omit-frame-pointer)
+    add_link_options(${_zumbikea_sanitizer_flags})
+endif ()
+
+add_subdirectory(zumbikea)
+
+if (ZUMBIKEA_BUILD_APP)
+    add_subdirectory(app)
+endif ()
+
+if (ZUMBIKEA_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif ()
