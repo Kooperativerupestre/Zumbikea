@@ -9,8 +9,9 @@ namespace Zumbikea {
 		namespace Zombie {
 			namespace Motor {
 				bool disappear(IdWithKind id, World::World &world);
-				// Returns whether the zombie died
-				bool tick(Zombie &zombie, World::World &world);
+
+				// Throws if the id doesn't exist
+				bool tick(IdWithKind id, World::World &world);
 			} // namespace Motor
 		} // namespace Zombie
 	} // namespace Entities

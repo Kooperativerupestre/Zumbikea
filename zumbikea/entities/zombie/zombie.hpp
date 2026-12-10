@@ -55,6 +55,7 @@ namespace Zumbikea {
 
 					std::vector<std::reference_wrapper<Zombie>>       get_all_zombies();
 					std::vector<std::reference_wrapper<const Zombie>> get_all_zombies() const;
+					std::vector<Core::Id>                             get_all_ids() const;
 			};
 		} // namespace Zombie
 	} // namespace Entities

@@ -1,11 +1,13 @@
 #include "zumbikea/entities/zombie/zombie.hpp"
 
+#include "zumbikea/id.hpp"
+
 #include <utility>
 
 namespace Zumbikea::Entities::Zombie {
 	Zombie make_zombie(std::optional<Life> life, std::optional<Core::Id> id, Math::Vec2 position) {
 		if (!life.has_value()) {
-			life = Life{0, 100};
+			life = Life{100, 100};
 		}
 
 		if (!id.has_value()) {
@@ -79,5 +81,15 @@ namespace Zumbikea::Entities::Zombie {
 		}
 
 		return references;
+	}
+
+	std::vector<Core::Id> ZombieStorage::get_all_ids() const {
+		std::vector<Core::Id> ids;
+
+		ids.reserve(zombies.size());
+		for (const auto &[id, _] : zombies) {
+			ids.push_back(id);
+		}
+		return ids;
 	}
 } // namespace Zumbikea::Entities::Zombie

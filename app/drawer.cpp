@@ -7,12 +7,11 @@
 #include <vector>
 
 namespace ZApp {
-	std::vector<sf::CircleShape> Render::render_zombies(const Zumbikea::Entities::Zombie::ZombieStorage &zombies) {
+	std::vector<sf::CircleShape> Render::render_zombies(
+		const std::vector<std::reference_wrapper<const Zumbikea::Entities::Zombie::Zombie>> &zombies) {
 		std::vector<sf::CircleShape> circles;
 
-		const auto references = zombies.get_all_zombies();
-
-		for (const auto &z : references) {
+		for (const auto &z : zombies) {
 			sf::CircleShape circle{ZOMBIE_RADIUS};
 			circle.setPosition(to_sfml_vector(z.get().position));
 			circle.setFillColor(sf::Color::Green);

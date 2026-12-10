@@ -62,5 +62,11 @@ namespace Zumbikea {
 		std::vector<std::reference_wrapper<const Entities::Zombie::Zombie>> World::get_all_zombies() const {
 			return zombies.get_all_zombies();
 		}
+
+		std::vector<std::reference_wrapper<Entities::Zombie::Zombie>> World::get_all_zombies() {
+			return zombies.get_all_zombies();
+		}
+
+
 	} // namespace World
 } // namespace Zumbikea
