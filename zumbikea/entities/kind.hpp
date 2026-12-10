@@ -15,6 +15,8 @@ namespace Zumbikea {
 		struct IdWithKind {
 				Core::Id id;
 				Kind     kind;
+
+				bool operator==(const IdWithKind &other) const noexcept = default;
 		};
 	} // namespace Entities
 } // namespace Zumbikea
