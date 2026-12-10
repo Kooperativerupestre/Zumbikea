@@ -51,7 +51,11 @@ target_compile_features(zumbikea PUBLIC cxx_std_20)
 if (ZUMBIKEA_BUILD_APP)
     find_package(SFML 3.1.0 EXACT CONFIG REQUIRED)
 
-    add_executable(zumbikea_app app/main.cpp)
+    file(GLOB_RECURSE ZUMBIKEA_APP_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_SOURCE_DIR}/app/*.cpp"
+    )
+
+    add_executable(zumbikea_app ${ZUMBIKEA_APP_SOURCES})
     target_link_libraries(zumbikea_app
         PRIVATE
             zumbikea

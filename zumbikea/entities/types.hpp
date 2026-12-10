@@ -7,7 +7,9 @@ namespace Zumbikea {
 		class Life : public Math::RuntimeLimitedValue<Life, float> {
 			public:
 
-				using Math::RuntimeLimitedValue<Life, float>::RuntimeLimitedValue;
+
+				Life(float value, float max)
+					: Math::RuntimeLimitedValue<Life, float>(value, max) {}
 		};
 	} // namespace Entities
 } // namespace Zumbikea

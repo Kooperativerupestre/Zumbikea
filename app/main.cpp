@@ -1,19 +1,27 @@
+#include "app/drawer.hpp"
+#include "zumbikea/entities/zombie/zombie.hpp"
+
 #include <SFML/Graphics.hpp>
 #include <SFML/Graphics/CircleShape.hpp>
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <optional>
+
+using Zumbikea::Entities::Zombie::make_zombie;
+using Zumbikea::Entities::Zombie::Zombie;
+using Zumbikea::Entities::Zombie::ZombieStorage;
 
 int main() {
 	sf::RenderWindow window(sf::VideoMode({800U, 600U}), "Zumbikea");
 
+	ZombieStorage zombies;
 
-	sf::CircleShape circle{50.0f};
-	circle.setFillColor(sf::Color::Green);
+	zombies.add(make_zombie(std::nullopt, std::nullopt, {500, 200}));
 
-	const auto bounds = circle.getLocalBounds();
-	circle.setOrigin(sf::Vector2f(bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f));
+	zombies.add(make_zombie(std::nullopt, std::nullopt, {200, 500}));
 
-	circle.setPosition({400.f, 300.f});
+
+	const auto circles_to_draw = ZApp::Render::render_zombies(zombies);
 
 
 	while (window.isOpen()) {
@@ -24,7 +32,9 @@ int main() {
 		}
 
 		window.clear(sf::Color::Black);
-		window.draw(circle);
+		for (const auto &circle : circles_to_draw) {
+			window.draw(circle);
+		}
 		window.display();
 	}
 }
