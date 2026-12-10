@@ -33,6 +33,7 @@ endif ()
 file(GLOB_RECURSE ZUMBIKEA_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/zumbikea/*.cpp"
 )
+list(REMOVE_ITEM ZUMBIKEA_SOURCES "${CMAKE_SOURCE_DIR}/zumbikea/main.cpp")
 
 add_library(zumbikea STATIC)
 
