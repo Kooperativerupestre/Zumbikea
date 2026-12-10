@@ -6,7 +6,7 @@ namespace Zumbikea {
 	namespace Entities {
 		namespace Zombie {
 			namespace Physiology {
-				bool is_dead(const Zombie &zombie) {
+				inline bool is_dead(const Zombie &zombie) {
 					return zombie.life.is_zero();
 				}
 			} // namespace Physiology
