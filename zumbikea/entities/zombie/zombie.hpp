@@ -1,5 +1,6 @@
 #pragma once
 
+#include "zumbikea/entities/kind.hpp"
 #include "zumbikea/entities/types.hpp"
 #include "zumbikea/id.hpp"
 #include "zumbikea/math/vec.hpp"
@@ -28,6 +29,10 @@ namespace Zumbikea {
 
 					Zombie(Zombie &&) noexcept            = default;
 					Zombie &operator=(Zombie &&) noexcept = default;
+
+					IdWithKind get_id_with_kind() const {
+						return {.id = id, .kind = Kind::ZOMBIE};
+					}
 			};
 
 			Zombie make_zombie(std::optional<Life> life, std::optional<Core::Id> id, Math::Vec2 position);

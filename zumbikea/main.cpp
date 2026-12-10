@@ -1,7 +1,5 @@
-#include "zumbikea.hpp"
+#include <iostream>
 
-namespace Zumbikea {
-
-	void initialize() noexcept {}
-
-} // namespace Zumbikea
+int main() {
+	std::cout << "Hello world\n";
+}
