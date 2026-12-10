@@ -89,7 +89,7 @@ jobs:
         run: python -m pip install conan==2.34.0
 
       - name: Cache Conan packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.conan2
           key: conan-${{ runner.os }}-gcc-sanitizers-${{ hashFiles('conanfile.py', 'conan/recipes/sfml/conanfile.py') }}
@@ -137,7 +137,7 @@ jobs:
         run: python -m pip install conan==2.34.0
 
       - name: Cache Conan packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.conan2
           key: conan-${{ runner.os }}-gcc-tsan-${{ hashFiles('conanfile.py', 'conan/recipes/sfml/conanfile.py') }}
@@ -203,7 +203,7 @@ jobs:
         run: python -m pip install conan==2.34.0
 
       - name: Cache Conan packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.conan2
           key: conan-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('conanfile.py', 'conan/recipes/sfml/conanfile.py') }}
