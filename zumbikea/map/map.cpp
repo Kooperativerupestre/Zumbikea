@@ -47,6 +47,7 @@ namespace Zumbikea {
 			for (std::size_t i = 0; i < entries.size(); i++) {
 				if (entries[i].id == id) {
 					index = i;
+					break;
 				}
 			}
 			if (index) {
@@ -62,6 +63,7 @@ namespace Zumbikea {
 			for (std::size_t i = 0; i < entries.size(); i++) {
 				if (entries[i].position == position) {
 					index = i;
+					break;
 				}
 			}
 			if (index) {
