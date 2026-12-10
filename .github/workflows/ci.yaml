@@ -67,9 +67,7 @@ jobs:
         run: git ls-files -z -- '*.cpp' '*.hpp' | xargs -0 -r clang-format --dry-run --Werror
 
       - name: Run clang-tidy
-        run: >-
-          clang-tidy -p build/clang-debug --config-file=.clang-tidy
-          app/main.cpp tests/library_tests.cpp zumbikea/main.cpp
+        run: run-clang-tidy -p build/clang-debug -config-file=.clang-tidy -j 3
 
   sanitizers:
     name: Sanitizers
