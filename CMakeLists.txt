@@ -30,10 +30,33 @@ if (NOT ZUMBIKEA_SANITIZER STREQUAL "")
     add_link_options(${_zumbikea_sanitizer_flags})
 endif ()
 
-add_subdirectory(zumbikea)
+file(GLOB_RECURSE ZUMBIKEA_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/zumbikea/*.cpp"
+)
+
+add_library(zumbikea STATIC)
+
+target_sources(zumbikea
+    PRIVATE
+        ${ZUMBIKEA_SOURCES}
+)
+
+target_include_directories(zumbikea
+    PUBLIC
+        "${CMAKE_SOURCE_DIR}"
+)
+
+target_compile_features(zumbikea PUBLIC cxx_std_20)
 
 if (ZUMBIKEA_BUILD_APP)
-    add_subdirectory(app)
+    find_package(SFML 3.1.0 EXACT CONFIG REQUIRED)
+
+    add_executable(zumbikea_app app/main.cpp)
+    target_link_libraries(zumbikea_app
+        PRIVATE
+            zumbikea
+            SFML::Graphics
+    )
 endif ()
 
 if (ZUMBIKEA_BUILD_TESTS)
